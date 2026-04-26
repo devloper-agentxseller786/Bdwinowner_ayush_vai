@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+    <style>
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+          20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+
+<body>
+    <meta charset="UTF-8">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OWNER AYUSH</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&amp;display=swap" rel="stylesheet">
+    <style>
+        :root {
+          --primary-color: #FF00A2;
+          --secondary-color: #5D00FF;
+          --bg-dark: #0a0a0a;
+          --text-light: #fff;
+          --text-dark: #000;
+          --error-color: #ff4c4c;
+          --success-color: #00ff88;
+        }
+        
+        * { margin:0; padding:0; box-sizing:border-box; }
+        html, body { height:100%; }
+        body {
+          height:100vh;
+          font-family:'Outfit',sans-serif;
+          background:#000;
+        }
+        iframe {
+          position:fixed; top:0; left:0; width:100%; height:100%; border:none; z-index:0;
+        }
+        
+        .password-overlay {
+          position:absolute; top:0; left:0; width:100%; height:100%;
+          background:rgba(40, 0, 60, 0.85);
+          border-radius:16px;
+          display:flex;
+          flex-direction:column;
+          align-items:center;
+          justify-content:center;
+          z-index:30;
+          backdrop-filter:blur(10px);
+          pointer-events: auto;
+        }
+        
+        .password-form {
+          display:flex;
+          flex-direction:column;
+          align-items:center;
+          gap:15px;
+          padding:20px;
+          background:var(--bg-dark);
+          border:2px solid var(--primary-color);
+          border-radius:12px;
+          box-shadow:0 0 20px rgba(255,0,162,0.5);
+          width:80%;
+          max-width:300px;
+        }
+        
+        .password-title {
+          font-size:18px;
+          font-weight:bold;
+          background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          text-align:center;
+          margin-bottom:10px;
+          text-shadow:0 0 8px rgba(255,0,162,0.7);
+        }
+        
+        .password-input {
+          width:100%;
+          padding:12px;
+          border:1px solid var(--primary-color);
+          border-radius:8px;
+          background:var(--bg-dark);
+          color:var(--text-light);
+          font-size:16px;
+          text-align:center;
+          outline:none;
+          box-shadow:0 0 10px rgba(255,0,162,0.3);
+        }
+        
+        .password-input:focus {
+          box-shadow:0 0 15px rgba(255,0,162,0.6);
+        }
+        
+        .password-submit {
+          padding:10px 20px;
+          background:var(--primary-color);
+          border:1px solid var(--primary-color);
+          border-radius:8px;
+          color:var(--text-dark);
+          font-weight:bold;
+          cursor:pointer;
+          transition:all 0.3s;
+          width:100%;
+          box-shadow:0 0 10px rgba(255,0,162,0.5);
+        }
+        
+        .password-submit:hover {
+          background:rgba(255,0,162,0.9);
+          box-shadow:0 0 15px rgba(255,0,162,0.7);
+        }
+        
+        .password-error {
+          color:var(--error-color);
+          font-size:14px;
+          text-align:center;
+          min-height:20px;
+          margin-top:5px;
+          text-shadow:0 0 5px rgba(255,76,76,0.7);
+        }
+        
+        .lock-status {
+          position:absolute;
+          top:10px;
+          right:10px;
+          color:var(--error-color);
+          font-size:12px;
+          cursor:pointer;
+          z-index:35;
+          pointer-events: auto;
+        }
+        
+        .lock-status.unlocked {
+          color:var(--success-color);
+        }
+        
+        .prediction-box {
+          position:absolute; top:10px; right:10px; 
+          width:175px;
+          height:auto;
+          background:rgba(0,0,0,0.85);
+          border:2px solid var(--primary-color);
+          border-radius:10px;
+          box-shadow:0 0 15px rgba(255,0,162,0.4), inset 0 0 8px rgba(255,0,162,0.1);
+          backdrop-filter:blur(6px);
+          color:var(--text-light);
+          z-index:20;
+          display:flex;
+          flex-direction:column;
+          padding:8px;
+          cursor:grab;
+          overflow:hidden;
+          transition:all 0.3s cubic-bezier(.2,.9,.2,1);
+        }
+        
+        .prediction-box:hover {
+          box-shadow:0 0 20px rgba(255,0,162,0.6), inset 0 0 10px rgba(255,0,162,0.15);
+        }
+        
+        .prediction-header {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 6px;
+          padding-bottom: 4px;
+          border-bottom: 1px solid rgba(255,0,162,0.3);
+        }
+        
+        .prediction-title {
+          font-size:15px;
+          font-weight:bold; 
+          background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+          -webkit-background-clip: text;
+          background-clip: text;
+          color: transparent;
+          text-shadow:0 0 6px rgba(255,0,162,0.7); 
+          margin-right: 4px;
+          text-align: center;
+        }
+        
+        /* Period Number Section */
+        .period-section {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          margin-bottom: 5px;
+          padding: 5px 6px;
+          background: rgba(93,0,255,0.12);
+          border-radius: 6px;
+          border: 1px solid rgba(93,0,255,0.3);
+        }
+        
+        .period-label {
+          font-size: 9px;
+          color: #aaa;
+          font-weight: bold;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+        }
+        
+        .period-number {
+          font-size: 11px;
+          font-weight: 700;
+          color: var(--secondary-color);
+          text-shadow: 0 0 6px rgba(93,0,255,0.6);
+          letter-spacing: 0.3px;
+          word-break: break-all;
+          text-align: center;
+          line-height: 1.3;
+        }
+        
+        .period-date {
+          font-size: 8px;
+          color: #888;
+          margin-top: 2px;
+        }
+        
+        .countdown-section {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          margin-bottom: 6px;
+          padding: 4px 6px;
+          background: rgba(255,0,162,0.1);
+          border-radius: 6px;
+          border: 1px solid rgba(255,0,162,0.2);
+        }
+        
+        .countdown-label {
+          font-size:10px;
+          color:var(--text-light); 
+          font-weight:bold;
+        }
+        
+        .countdown { 
+          font-size:12px;
+          font-weight:bold; 
+          color:var(--primary-color); 
+          text-shadow:0 0 6px rgba(255,0,162,0.6); 
+        }
+        
+        .prediction-display {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          margin: 4px 0;
+          padding: 8px;
+          background: rgba(0,0,0,0.6);
+          border-radius: 8px;
+          border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .prediction-label {
+          font-size: 10px;
+          color: #aaa;
+          margin-bottom: 4px;
+        }
+        
+        .prediction { 
+          font-size:18px;
+          font-weight:700; 
+          text-align:center; 
+          min-height:25px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          border-radius: 6px;
+          padding: 3px;
+          margin-bottom: 4px;
+        }
+        
+        .prediction.red { 
+          color:#ff4c4c; 
+          background: rgba(255,76,76,0.1);
+          border: 1px solid rgba(255,76,76,0.3);
+          text-shadow:0 0 10px #ff4c4c; 
+          animation:pulseRed 1.5s infinite alternate; 
+        }
+        
+        .prediction.green, .prediction.big { 
+          color:var(--success-color); 
+          background: rgba(0,255,136,0.1);
+          border: 1px solid rgba(0,255,136,0.3);
+          text-shadow:0 0 10px var(--success-color); 
+          animation:pulseGreen 1.5s infinite alternate; 
+        }
+        
+        .prediction.small { 
+          color:var(--error-color); 
+          background: rgba(255,76,76,0.1);
+          border: 1px solid rgba(255,76,76,0.3);
+          text-shadow:0 0 10px var(--error-color); 
+          animation:pulseRed 1.5s infinite alternate; 
+        }
+        
+        .prediction.hold { 
+          color:var(--primary-color); 
+          background: rgba(255,0,162,0.1);
+          border: 1px solid rgba(255,0,162,0.3);
+          text-shadow:0 0 8px var(--primary-color); 
+          animation:blink 1s infinite; 
+        }
+        
+        .numbers-display {
+          display: flex;
+          justify-content: center;
+          gap: 6px;
+          margin-top: 3px;
+        }
+        
+        .number {
+          width: 25px;
+          height: 25px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border-radius: 50%;
+          font-weight: bold;
+          font-size: 12px;
+          background: rgba(255,0,162,0.15);
+          border: 1px solid rgba(255,0,162,0.4);
+          box-shadow: 0 0 6px rgba(255,0,162,0.3);
+        }
+        
+        .telegram-button {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          margin-top: 8px;
+          padding: 6px 10px;
+          background: linear-gradient(135deg, #0088cc, var(--secondary-color));
+          border: none;
+          border-radius: 6px;
+          color: white;
+          font-weight: bold;
+          font-size: 13px;
+          cursor: pointer;
+          transition: all 0.3s;
+          text-decoration: none;
+          box-shadow: 0 0 8px rgba(0, 136, 204, 0.5);
+        }
+        
+        .telegram-button:hover {
+          background: linear-gradient(135deg, var(--secondary-color), #0088cc);
+          box-shadow: 0 0 12px rgba(0, 136, 204, 0.8);
+          transform: translateY(-2px);
+        }
+        
+        .telegram-icon {
+          font-size: 15px;
+        }
+        
+        .drag-indicator {
+          position:absolute;
+          top:0;
+          left:0;
+          width:100%;
+          height:100%;
+          border-radius:12px;
+          pointer-events:none;
+          opacity:0;
+          transition:opacity 0.3s;
+          background:rgba(255,0,162,0.1);
+        }
+        
+        .prediction-box:hover .drag-indicator {
+          opacity:1;
+        }
+        
+        @keyframes pulseRed { 
+          from {box-shadow: inset 0 0 4px rgba(255,76,76,0.3), 0 0 4px #ff4c4c;} 
+          to {box-shadow: inset 0 0 8px rgba(255,76,76,0.5), 0 0 15px #ff4c4c;} 
+        }
+        
+        @keyframes pulseGreen { 
+          from {box-shadow: inset 0 0 4px rgba(0,255,136,0.3), 0 0 4px var(--success-color);} 
+          to {box-shadow: inset 0 0 8px rgba(0,255,136,0.5), 0 0 15px var(--success-color);} 
+        }
+        
+        @keyframes blink { 
+          0%,100%{opacity:1;}
+          50%{opacity:0.6;} 
+        }
+    </style>
+
+    <iframe src="https://21bdwin24.com/register?inviteCode=8W79K6N&from=web"></iframe>
+
+    <div id="predictionBox" class="prediction-box">
+        <div id="passwordOverlay" class="password-overlay">
+            <div class="password-form">
+                <div class="password-title">𝐇𝐀𝐂𝐊</div>
+                <input type="password" id="passwordInput" class="password-input" placeholder="Enter Key" autocomplete="off">
+                <button id="passwordSubmit" class="password-submit">Unlock</button>
+                <div id="passwordError" class="password-error"></div>
+            </div>
+        </div>
+
+        <div id="lockStatus" class="lock-status" title="Click to lock">🔒</div>
+
+        <div class="drag-indicator"></div>
+
+        <!-- ★ Period Number Section - নতুন যোগ করা হয়েছে ★ -->
+        <div class="period-section">
+            <div class="period-label">Period Number</div>
+            <div id="periodNumber" class="period-number">--------</div>
+            <div id="periodDate" class="period-date">----/--/-- --:--:--</div>
+        </div>
+
+        <div class="countdown-section">
+            <div class="countdown-label">Next Period:</div>
+            <div id="countdown" class="countdown">--s</div>
+        </div>
+
+        <div class="prediction-display">
+            <div class="prediction-label">OWNER AYUSH 𝗩𝗜𝗣 𝗛𝗮𝗰k</div>
+            <div id="prediction" class="prediction">
+                <div class="loading">Analyzing...</div>
+            </div>
+            <div class="numbers-display">
+                <div id="number1" class="number">-</div>
+                <div id="number2" class="number">-</div>
+            </div>
+        </div>
+
+        <a href="https://t.me/OWNER_AYUSH_VAI" target="_blank" class="telegram-button">
+            <span class="telegram-icon"></span>
+            RS HACK
+        </a>
+    </div>
+
+    <script>
+        // Password Protection System
+        const CORRECT_PASSWORD = "vip123";
+        let isUnlocked = false;
+        
+        function initializePasswordProtection() {
+          const passwordOverlay = document.getElementById('passwordOverlay');
+          const passwordInput = document.getElementById('passwordInput');
+          const passwordSubmit = document.getElementById('passwordSubmit');
+          const passwordError = document.getElementById('passwordError');
+          const lockStatus = document.getElementById('lockStatus');
+          
+          if (sessionStorage.getItem('predictionBoxUnlocked') === 'true') {
+            unlockPredictionBox();
+          }
+          
+          passwordSubmit.addEventListener('click', checkPassword);
+          
+          passwordInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+              checkPassword();
+            }
+          });
+          
+          lockStatus.addEventListener('click', function() {
+            if (isUnlocked) {
+              lockPredictionBox();
+            }
+          });
+          
+          function checkPassword() {
+            const enteredPassword = passwordInput.value.trim();
+            
+            if (enteredPassword === CORRECT_PASSWORD) {
+              unlockPredictionBox();
+              passwordError.textContent = '';
+            } else {
+              passwordError.textContent = 'Incorrect password!';
+              passwordInput.value = '';
+              passwordInput.focus();
+              passwordOverlay.style.animation = 'shake 0.5s';
+              setTimeout(() => {
+                passwordOverlay.style.animation = '';
+              }, 500);
+            }
+          }
+          
+          function unlockPredictionBox() {
+            isUnlocked = true;
+            passwordOverlay.style.display = 'none';
+            lockStatus.textContent = '🔓';
+            lockStatus.classList.add('unlocked');
+            lockStatus.title = 'Click to lock';
+            sessionStorage.setItem('predictionBoxUnlocked', 'true');
+            initializePredictionSystem();
+          }
+          
+          function lockPredictionBox() {
+            isUnlocked = false;
+            passwordOverlay.style.display = 'flex';
+            lockStatus.textContent = '🔒';
+            lockStatus.classList.remove('unlocked');
+            lockStatus.title = 'Click to unlock';
+            passwordInput.value = '';
+            passwordInput.focus();
+            sessionStorage.removeItem('predictionBoxUnlocked');
+          }
+        }
+        
+        // ★★★ Period Number Calculation (PHP লজিক থেকে কনভার্ট) ★★★
+        function calculatePeriodNumber() {
+          const now = new Date();
+          
+          // $currentDate = date('Ymd');
+          const year = now.getFullYear().toString();
+          const month = String(now.getMonth() + 1).padStart(2, '0');
+          const day = String(now.getDate()).padStart(2, '0');
+          const currentDate = year + month + day;
+          
+          // $timeInSeconds = time() % 86400;
+          const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          const timeInSeconds = Math.floor((now - midnight) / 1000) % 86400;
+          
+          // $sequenceNumber = intval($timeInSeconds / 30);
+          const sequenceNumber = Math.floor(timeInSeconds / 30);
+          
+          // $uniqueSequence = str_pad($sequenceNumber, 4, '0', STR_PAD_LEFT);
+          const uniqueSequence = String(sequenceNumber).padStart(4, '0');
+          
+          // $bartamankalakrama = $currentDate . "10005" . $uniqueSequence;
+          // $bartamankalakrama = $bartamankalakrama + 1;
+          // BigInt ব্যবহার করা হচ্ছে বড় নম্বরের জন্য
+          const bartamankalakramaStr = currentDate + "10005" + uniqueSequence;
+          const bartamankalakrama = BigInt(bartamankalakramaStr) + 1n;
+          
+          // $prathama = $bartamankalakrama (এটাই বর্তমান/পরবর্তী পিরিয়ড নম্বর)
+          const prathama = bartamankalakrama.toString();
+          
+          // $tarika = date('Y-m-d H:i:s');
+          const hours = String(now.getHours()).padStart(2, '0');
+          const minutes = String(now.getMinutes()).padStart(2, '0');
+          const seconds = String(now.getSeconds()).padStart(2, '0');
+          const tarika = `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+          
+          return {
+            periodNumber: prathama,
+            date: tarika
+          };
+        }
+        
+        // Period Number আপডেট ফাংশন
+        function updatePeriodNumber() {
+          const periodData = calculatePeriodNumber();
+          const periodEl = document.getElementById('periodNumber');
+          const dateEl = document.getElementById('periodDate');
+          
+          if (periodEl) {
+            periodEl.textContent = periodData.periodNumber;
+          }
+          if (dateEl) {
+            dateEl.textContent = periodData.date;
+          }
+        }
+        
+        // Main App Initialization
+        function initializePredictionSystem() {
+          const box = document.getElementById('predictionBox');
+        
+          let dragging = false;
+          let startX, startY, startLeft, startTop;
+          let pointerId;
+          let moved = false;
+          const MOVE_THRESHOLD = 3;
+        
+          function ensureAbsPos() {
+            const r = box.getBoundingClientRect();
+            if (!box.style.left) box.style.left = r.left + 'px';
+            if (!box.style.top) box.style.top = r.top + 'px';
+            box.style.right = 'auto';
+          }
+          ensureAbsPos();
+        
+          box.addEventListener('pointerdown', e => {
+            if (e.target.closest('.password-form') || e.target.closest('.telegram-button')) return;
+            
+            pointerId = e.pointerId;
+            box.setPointerCapture(pointerId);
+            dragging = true;
+            moved = false;
+            startX = e.clientX;
+            startY = e.clientY;
+            const r = box.getBoundingClientRect();
+            startLeft = r.left;
+            startTop = r.top;
+            box.style.transition = 'none';
+            box.style.cursor = 'grabbing';
+            box.style.transform = 'scale(0.98)';
+            box.style.boxShadow = '0 0 20px rgba(255,0,162,0.6), inset 0 0 10px rgba(255,0,162,0.2)';
+          });
+        
+          box.addEventListener('pointermove', e => {
+            if (!dragging) return;
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            if (Math.hypot(dx, dy) > MOVE_THRESHOLD) moved = true;
+            box.style.left = startLeft + dx + 'px';
+            box.style.top = startTop + dy + 'px';
+          });
+        
+          box.addEventListener('pointerup', e => {
+            if (pointerId) box.releasePointerCapture(pointerId);
+            dragging = false;
+            box.style.transition = 'all 0.3s cubic-bezier(.2,.9,.2,1)';
+            box.style.cursor = 'grab';
+            box.style.boxShadow = '0 0 15px rgba(255,0,162,0.4), inset 0 0 8px rgba(255,0,162,0.1)';
+          });
+        
+          box.addEventListener('touchstart', e => {
+            e.preventDefault();
+          });
+        
+          const HISTORY_API = 'https://draw.ar-lottery01.com/WinGo/WinGo_30S/GetHistoryIssuePage.json';
+          let lastTopIssue = null;
+        
+          function generateRandomPrediction() {
+            const sizeOptions = ['Big', 'Small'];
+            const randomSize = sizeOptions[Math.floor(Math.random() * sizeOptions.length)];
+            
+            let number1, number2;
+            
+            if (randomSize === 'Big') {
+              number1 = Math.floor(Math.random() * 5) + 5;
+              number2 = Math.floor(Math.random() * 5) + 5;
+            } else {
+              number1 = Math.floor(Math.random() * 5);
+              number2 = Math.floor(Math.random() * 5);
+            }
+            
+            return {
+              size: randomSize,
+              numbers: [number1, number2]
+            };
+          }
+        
+          async function loadSignal() {
+            try {
+              const res = await fetch(HISTORY_API + '?ts=' + Date.now(), { cache: 'no-store' });
+              const data = await res.json();
+              if (!data || !data.data || !Array.isArray(data.data.list)) return;
+              const list = data.data.list.slice(0, 15);
+              
+              if (lastTopIssue !== list[0].issueNumber) {
+                lastTopIssue = list[0].issueNumber;
+                showLoading();
+                setTimeout(() => {
+                  const prediction = generateRandomPrediction();
+                  showPrediction(prediction);
+                }, 900);
+              }
+            } catch (err) { 
+              console.error(err);
+              if (!lastTopIssue) {
+                showLoading();
+                setTimeout(() => {
+                  const prediction = generateRandomPrediction();
+                  showPrediction(prediction);
+                  lastTopIssue = "dummy-" + Date.now();
+                }, 900);
+              }
+            }
+          }
+        
+          function showLoading() { 
+            document.getElementById('prediction').innerHTML = `<div class="loading">Analyzing...</div>`;
+            document.getElementById('number1').textContent = '-';
+            document.getElementById('number2').textContent = '-';
+          }
+        
+          function showPrediction(prediction) {
+            const el = document.getElementById('prediction');
+            const number1El = document.getElementById('number1');
+            const number2El = document.getElementById('number2');
+            
+            let text = prediction.size;
+            let cls = prediction.size.toLowerCase();
+            el.innerHTML = `<div class="prediction ${cls}">${text}</div>`;
+            
+            number1El.textContent = prediction.numbers[0];
+            number2El.textContent = prediction.numbers[1];
+          }
+        
+          // Countdown
+          function updateCountdown() {
+            const now = new Date();
+            const sec = now.getSeconds();
+            const remain = 30 - (sec % 30);
+            const c = document.getElementById('countdown');
+            if (c) { 
+              c.innerText = `${remain}s`; 
+              c.style.color = remain <= 5 ? 'var(--error-color)' : 'var(--primary-color)'; 
+            }
+          }
+        
+          // ★ প্রথম লোডে Period Number দেখাও ★
+          updatePeriodNumber();
+          
+          // Initial load
+          loadSignal();
+          updateCountdown();
+          
+          // ★ প্রতি সেকেন্ডে Period Number + Countdown আপডেট ★
+          setInterval(() => { 
+            loadSignal(); 
+            updateCountdown(); 
+            updatePeriodNumber();
+          }, 1000);
+        }
+        
+        // Shake animation style
+        const style = document.createElement('style');
+        style.textContent = `
+          @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+          }
+        `;
+        document.head.appendChild(style);
+        
+        // Initialize
+        initializePasswordProtection();
+    </script>
+</body>
+
+</html>
